@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import ProductCard from "../components/products/ProductCard";
-import ProductDialog from "../components/products/ProductDetailsDialog";
 import { Product, ProductResponse } from "../types/Product";
 
 const Products = () => {
@@ -8,7 +8,8 @@ const Products = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [filter, setFilter] = useState<string>("");
   const [ratingFilter, setRatingFilter] = useState<number | null>(null);
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  // const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -26,6 +27,10 @@ const Products = () => {
     fetchProducts();
   }, []);
 
+  const handleViewDetails = (product: Product) => {
+    navigate(`/products/${product.id}`);
+  };
+
   const filteredProducts = products.filter((product) => {
     const matchesFilter =
       filter === "" ||
@@ -38,29 +43,28 @@ const Products = () => {
 
   return (
     <div style={styles.container}>
-      <div>
-        <input
-          type="text"
-          placeholder="Search products..."
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-          style={styles.searchInput}
-        />
-        <select
-          value={ratingFilter ?? ""}
-          onChange={(e) =>
-            setRatingFilter(e.target.value ? Number(e.target.value) : null)
-          }
-          style={styles.ratingSelect}
-        >
-          <option value="">All Ratings</option>
-          <option value="5">5 Stars</option>
-          <option value="4">4 Stars</option>
-          <option value="3">3 Stars</option>
-          <option value="2">2 Stars</option>
-          <option value="1">1 Star</option>
-        </select>
-      </div>
+      <input
+        type="text"
+        placeholder="Search products..."
+        value={filter}
+        onChange={(e) => setFilter(e.target.value)}
+        style={styles.searchInput}
+      />
+      <select
+        value={ratingFilter ?? ""}
+        onChange={(e) =>
+          setRatingFilter(e.target.value ? Number(e.target.value) : null)
+        }
+        style={styles.ratingSelect}
+      >
+        <option value="">All Ratings</option>
+        <option value="5">5 Stars</option>
+        <option value="4">4 Stars</option>
+        <option value="3">3 Stars</option>
+        <option value="2">2 Stars</option>
+        <option value="1">1 Star</option>
+      </select>
+
       <header style={styles.header}>
         <h1 style={styles.title}>Our Products</h1>
         <p style={styles.subtitle}>
@@ -79,16 +83,11 @@ const Products = () => {
             <ProductCard
               key={product.id}
               product={product}
-              onViewDetails={setSelectedProduct}
+              onViewDetails={handleViewDetails}
             />
           ))}
         </div>
       )}
-
-      <ProductDialog
-        product={selectedProduct}
-        onClose={() => setSelectedProduct(null)}
-      />
     </div>
   );
 };
@@ -97,7 +96,6 @@ const styles = {
   container: {
     maxWidth: "1200px",
     margin: "0 auto",
-    padding: "2rem 1rem",
   },
   searchInput: {
     padding: "0.75rem 1rem",
@@ -115,34 +113,34 @@ const styles = {
   },
   header: {
     textAlign: "center" as const,
-    marginBottom: "3rem",
+    marginBottom: "30px",
   },
   title: {
-    fontSize: "2.5rem",
-    color: "#282c34",
-    marginBottom: "0.5rem",
+    fontSize: "2rem",
+    color: "#333",
+    margin: "0 0 10px 0",
   },
   subtitle: {
-    fontSize: "1.1rem",
+    fontSize: "1rem",
     color: "#666",
   },
   grid: {
     display: "grid",
-    gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
-    gap: "2rem",
+    gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))",
+    gap: "25px",
   },
   loadingContainer: {
     display: "flex",
     flexDirection: "column" as const,
     alignItems: "center",
     justifyContent: "center",
-    minHeight: "400px",
+    minHeight: "300px",
   },
   spinner: {
     width: "40px",
     height: "40px",
     border: "4px solid #f3f3f3",
-    borderTop: "4px solid #282c34",
+    borderTop: "4px solid #f0ad4e",
     borderRadius: "50%",
     animation: "spin 1s linear infinite",
     marginBottom: "1rem",
